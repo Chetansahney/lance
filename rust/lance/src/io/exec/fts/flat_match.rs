@@ -44,9 +44,9 @@ use lance_index::scalar::inverted::query::{
     uses_fuzzy_expansion,
 };
 use lance_index::scalar::inverted::{
-    DocumentGranularity, FlatBm25FuzzyOptions, FlatBm25SearchOptions, MemBM25Scorer,
-    PreparedBm25Query, build_global_bm25_scorer, flat_bm25_search_stream_with_fuzzy_and_scorer,
-    fts_schema,
+    DocumentGranularity, FlatBm25FuzzyOptions, FlatBm25SearchOptions, FtsIdentityDomain,
+    MemBM25Scorer, PreparedBm25Query, build_global_bm25_scorer,
+    flat_bm25_search_stream_with_fuzzy_and_scorer, fts_schema,
 };
 use tracing::instrument;
 
@@ -756,7 +756,7 @@ impl FlatMatchQueryExec {
         document_granularity: DocumentGranularity,
         document_column: String,
     ) -> Self {
-        let schema = fts_schema(document_granularity);
+        let schema = fts_schema(document_granularity, FtsIdentityDomain::RowAddr);
         let properties = Arc::new(PlanProperties::new(
             EquivalenceProperties::new(schema.clone()),
             Partitioning::RoundRobinBatch(1),
@@ -816,7 +816,7 @@ impl FlatMatchQueryExec {
         document_granularity: DocumentGranularity,
         document_column: String,
     ) -> Self {
-        let schema = fts_schema(document_granularity);
+        let schema = fts_schema(document_granularity, FtsIdentityDomain::RowAddr);
         let properties = Arc::new(PlanProperties::new(
             EquivalenceProperties::new(schema.clone()),
             Partitioning::RoundRobinBatch(1),

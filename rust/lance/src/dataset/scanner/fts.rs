@@ -44,7 +44,7 @@ use lance_index::scalar::inverted::query::{
     fill_fts_query_column, uses_fuzzy_expansion,
 };
 use lance_index::scalar::inverted::{
-    CombinedFieldsBM25Scorer, DocumentGranularity, INVERTED_INDEX_VERSION_V2,
+    CombinedFieldsBM25Scorer, DocumentGranularity, FtsIdentityDomain, INVERTED_INDEX_VERSION_V2,
     INVERTED_INDEX_VERSION_V3, PreparedFtsQueryLeaf, SCORE_COL, SCORE_FIELD, fts_schema,
     prepare_fts_global_statistics,
 };
@@ -1640,7 +1640,7 @@ impl Scanner {
                     );
                 }
 
-                let boolean_schema = fts_schema(document_granularity);
+                let boolean_schema = fts_schema(document_granularity, FtsIdentityDomain::RowAddr);
                 let should = build_boolean_query_children_with_schema(
                     BoolSlot::Should,
                     should,
@@ -1700,7 +1700,7 @@ impl Scanner {
             Error::internal("FTS Phrase query granularity was not resolved".to_string())
         })?;
         resolve_fts_field(self.dataset.schema(), &column, document_granularity)?;
-        let output_schema = fts_schema(document_granularity);
+        let output_schema = fts_schema(document_granularity, FtsIdentityDomain::RowAddr);
         let index = self
             .dataset
             .load_scalar_index(
@@ -1931,6 +1931,7 @@ impl Scanner {
         {
             return Ok(Some(Arc::new(EmptyExec::new(fts_schema(
                 DocumentGranularity::Row,
+                FtsIdentityDomain::RowAddr,
             )))));
         }
 
@@ -2063,7 +2064,7 @@ impl Scanner {
             Error::internal("FTS Match query granularity was not resolved".to_string())
         })?;
         resolve_fts_field(self.dataset.schema(), &column, document_granularity)?;
-        let output_schema = fts_schema(document_granularity);
+        let output_schema = fts_schema(document_granularity, FtsIdentityDomain::RowAddr);
 
         let index = self
             .dataset
@@ -2509,6 +2510,7 @@ impl Scanner {
         if self.fragments.as_ref().is_some_and(Vec::is_empty) {
             return Ok(Arc::new(EmptyExec::new(fts_schema(
                 DocumentGranularity::Row,
+                FtsIdentityDomain::RowAddr,
             ))));
         }
 
@@ -2670,6 +2672,7 @@ impl Scanner {
             if covered.is_empty() {
                 return Ok(Arc::new(EmptyExec::new(fts_schema(
                     DocumentGranularity::Row,
+                    FtsIdentityDomain::RowAddr,
                 ))));
             }
             return Ok(index_exec(Some(covered), None));
