@@ -1961,7 +1961,7 @@ MatchQuery: column=s, query=[hello]
   Take: columns="_rowaddr, _score, (s)"
 CoalesceBatchesExec: target_batch_size=8192
   MatchCorpus
-    SortExec: expr=[_score@1 DESC NULLS LAST], preserve_partitioning=[false]
+    SortExec: expr=[_score@1 DESC NULLS LAST, _rowaddr@0 ASC NULLS LAST], preserve_partitioning=[false]
       CoalescePartitionsExec
         UnionExec
           MatchQuery: column=s, query=[hello]
@@ -1972,7 +1972,7 @@ CoalesceBatchesExec: target_batch_size=8192
   AddRowIdExec
   LanceRead: uri=..., projection=[s], source=stream(_rowaddr)
 MatchCorpus
-  SortExec: expr=[_score@1 DESC NULLS LAST], preserve_partitioning=[false]
+  SortExec: expr=[_score@1 DESC NULLS LAST, _rowaddr@0 ASC NULLS LAST], preserve_partitioning=[false]
     CoalescePartitionsExec
       UnionExec
         MatchQuery: column=s, query=[hello]
@@ -2028,7 +2028,7 @@ MatchQuery: column=s, query=[hello]"#
   Take: columns="_rowaddr, _score, (s)"
 CoalesceBatchesExec: target_batch_size=8192
   MatchCorpus
-    SortExec: expr=[_score@1 DESC NULLS LAST], preserve_partitioning=[false]
+    SortExec: expr=[_score@1 DESC NULLS LAST, _rowaddr@0 ASC NULLS LAST], preserve_partitioning=[false]
       CoalescePartitionsExec
         UnionExec
           MatchQuery: column=s, query=[hello]
@@ -2051,7 +2051,7 @@ CoalesceBatchesExec: target_batch_size=8192
   AddRowIdExec
   LanceRead: uri=..., projection=[s], source=stream(_rowaddr)
 MatchCorpus
-  SortExec: expr=[_score@1 DESC NULLS LAST], preserve_partitioning=[false]
+  SortExec: expr=[_score@1 DESC NULLS LAST, _rowaddr@0 ASC NULLS LAST], preserve_partitioning=[false]
     CoalescePartitionsExec
       UnionExec
         MatchQuery: column=s, query=[hello]
